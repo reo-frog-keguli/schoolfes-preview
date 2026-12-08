@@ -1,0 +1,244 @@
+/* サイバー演出の見本（試作）— トークンの CSS 変数だけを使う。部品の見た目は ../system/components.css */
+
+/* 提案中の色（P1・P2。承認されたら tokens に入れる） */
+:root { --color-term: #060a1f; --color-holo: #7be3ff; }
+
+/* ===== ページ ===== */
+* { box-sizing: border-box; }
+html { background: var(--color-bg); color: var(--color-ink); }
+body {
+  margin: 0; font-family: var(--font-body); font-weight: var(--text-body-weight); -webkit-font-smoothing: antialiased;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(var(--color-gridMajor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gridMajor) 1px, transparent 1px),
+    linear-gradient(var(--color-gridMinor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gridMinor) 1px, transparent 1px);
+  background-size: var(--space-10) var(--space-10), var(--space-10) var(--space-10), var(--space-2) var(--space-2), var(--space-2) var(--space-2);
+  background-position: -1px -1px;
+}
+.fx-page { max-width: 1280px; margin: 0 auto; padding: var(--space-16) var(--space-10) calc(var(--space-16) * 2); display: grid; gap: calc(var(--space-16) + var(--space-8)); }
+.fx-hero h1 { margin: var(--space-2) 0 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.1; font-weight: 800; letter-spacing: .02em; font-feature-settings: 'palt'; }
+.fx-hero h1 span { color: var(--color-signal); }
+.fx-hero p { max-width: 54em; margin: var(--space-4) 0 0; font-size: var(--text-body-size); line-height: var(--text-body-lh); color: var(--color-ink2); word-break: auto-phrase; text-wrap: pretty; }
+.fx-legend { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-6); font-size: var(--text-small-size); color: var(--color-ink2); }
+.fx-sec { display: grid; gap: var(--space-6); }
+.fx-sec > header { display: grid; gap: var(--space-2); border-top: 1px solid var(--color-line); padding-top: var(--space-6); }
+.fx-sec h2 { margin: 0; display: flex; gap: var(--space-3); align-items: baseline; font-size: var(--text-h1-size); line-height: var(--text-h1-lh); font-weight: var(--text-h1-weight); font-feature-settings: 'palt'; }
+.fx-sec h2 .c-lbl { color: var(--color-signal); }
+.fx-sec > header p { margin: 0; max-width: 60em; font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); word-break: auto-phrase; }
+.fx-grid { display: grid; gap: var(--space-10) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); }
+.fx-card { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+.fx-card h3 { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; font-size: var(--text-h2-size); line-height: var(--text-h2-lh); font-weight: var(--text-h2-weight); font-feature-settings: 'palt'; }
+.fx-card h3 .no { font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-signal); font-weight: 500; }
+.fx-card h3 .en { font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-ink3); font-weight: 400; }
+.fx-use { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); word-break: auto-phrase; text-wrap: pretty; }
+.fx-spec { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-3); font-size: var(--text-small-size); line-height: 1.5; }
+.fx-spec dt { font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-ink3); padding-top: 2px; }
+.fx-spec dd { margin: 0; color: var(--color-ink2); }
+.fx-stage { min-height: calc(var(--space-16) * 3); }
+.fx-stage.is-tall { min-height: calc(var(--space-16) * 5); }
+.fx-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fx-tag { padding: 0 var(--space-2); border: 1px solid currentColor; font-size: var(--text-label-size); line-height: 1.8; letter-spacing: .04em; color: var(--color-ink2); font-weight: 700; }
+.fx-tag.is-best { color: var(--color-signal); }
+.fx-tag.is-ask { color: var(--color-warning); }
+.fx-tag.is-staff { color: var(--color-ambient); }
+.fx-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.fx-center { display: grid; place-items: center; }
+
+/* 端末の層（P1 提案）：藍より暗い面。読むための面なので、方眼は見せない */
+.fx-termbox { background: var(--color-term); border: 1px solid var(--color-line); padding: var(--space-3) var(--space-4); }
+
+/* ===== T2 文字コードから復元 ===== */
+.fx-cp { position: relative; display: inline-block; }
+.fx-cp-g { visibility: hidden; }
+.fx-cp-c {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; visibility: hidden;
+  font-family: var(--font-code); font-weight: 500; font-size: .36em; line-height: 1.04; letter-spacing: .02em; color: var(--color-ambient);
+  font-variant-numeric: slashed-zero;
+}
+.fx-cp-c b { font-weight: inherit; }
+.fx-cp.is-run .fx-cp-c { visibility: visible; }
+.fx-cp.is-lock .fx-cp-c { color: var(--color-signal); }
+.fx-cp.is-on .fx-cp-c { visibility: hidden; }
+.fx-cp.is-on .fx-cp-g { visibility: visible; animation: fx-sheen var(--dur-enter) var(--ease-enter); }
+@keyframes fx-sheen { from { color: var(--color-signal); } }
+
+/* ===== T3 2 進数から数字へ ===== */
+.fx-bin-host.is-hidden > :not(.fx-bin) { visibility: hidden; }
+.fx-bin {
+  position: absolute; right: 0; bottom: .12em; white-space: nowrap; line-height: 1;
+  font-family: var(--font-code); font-size: .4em; font-weight: 500; letter-spacing: .06em; font-stretch: normal;
+  font-variant-numeric: slashed-zero; color: var(--color-ink2);
+  transition: opacity var(--dur-enter) var(--ease-enter), letter-spacing var(--dur-enter) var(--ease-enter);
+}
+.fx-bin i { font-style: normal; color: var(--color-ink3); margin-right: .25em; }
+.fx-bin b { font-weight: inherit; }
+.fx-bin b.is-1 { color: var(--color-signal); }
+.fx-bin.is-out { opacity: 0; letter-spacing: -.5em; }
+
+/* ===== T4 墨消し解除 ===== */
+.fx-redact { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.fx-redact-bar {
+  position: absolute; display: block;
+  background: repeating-linear-gradient(-45deg, var(--color-lineStrong) 0 5px, var(--color-line) 5px 8px);
+}
+.fx-redact-bar span {
+  position: absolute; left: var(--space-2); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  padding: 0 var(--space-1); background: var(--color-bg); color: var(--color-ink2);
+  font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); line-height: 1.5; font-weight: 500;
+}
+.fx-redact-edge { position: absolute; width: 2px; background: var(--color-signal); box-shadow: var(--shadow-signal); text-decoration: none; }
+
+/* ===== T5 ターミナル ===== */
+.fx-term { font-family: var(--font-code); font-size: 12px; line-height: 1.75; color: var(--color-ink2); font-variant-numeric: slashed-zero; white-space: pre-wrap; min-height: calc(1.75em * 7); }
+.fx-tl-p { color: var(--color-ink3); }
+.fx-tl-c { color: var(--color-ink); }
+.fx-tl-t { font-weight: 500; color: var(--color-ink3); white-space: pre; }
+.fx-tl-t.is-ok { color: var(--color-signal); }
+.fx-tl-t.is-warn { color: var(--color-warning); }
+.fx-tl-t.is-err { color: var(--color-danger); }
+.fx-tl-bar { color: var(--color-ambient); white-space: pre; }
+.fx-caret { display: inline-block; width: .6em; height: 1.15em; vertical-align: -.22em; margin-left: 2px; background: var(--color-ink); }
+.fx-caret.is-blink { animation: fx-blink 1s steps(1) 5; }
+@keyframes fx-blink { 50% { opacity: 0; } }
+
+/* ===== T6 グリッチ ===== */
+.fx-glitch { position: relative; transform: translateX(var(--gl-x, 0)); }
+.fx-glitch::before, .fx-glitch::after {
+  content: attr(data-gl); position: absolute; inset: 0; pointer-events: none; overflow: hidden; white-space: inherit;
+  padding: inherit; border: inherit; border-color: transparent; background: none; font: inherit; letter-spacing: inherit; mix-blend-mode: screen;
+}
+.fx-glitch::before { color: var(--color-danger); clip-path: var(--gl-a, inset(0 0 100% 0)); transform: translateX(var(--gl-ax, 0)); }
+.fx-glitch::after { color: var(--color-ambient); clip-path: var(--gl-b, inset(0 0 100% 0)); transform: translateX(var(--gl-bx, 0)); }
+
+/* ===== T7 ダイヤル ===== */
+.fx-tb, .fx-tb-x { display: inline-block; vertical-align: top; overflow: hidden; }
+.fx-tb-s { display: flex; flex-direction: column; }
+.fx-tb-s > span { display: block; text-align: center; }
+
+/* ===== F1 配線を流れる信号 ===== */
+.fx-bit { fill: var(--color-signal); filter: drop-shadow(var(--shadow-signal)); }
+.c-map .node.fx-arrive { animation: fx-node 600ms var(--ease-enter); }
+@keyframes fx-node { 0% { stroke: var(--color-signal); stroke-width: 6; } }
+
+/* ===== F3 16 進ダンプ ===== */
+.fx-hexdump { font-family: var(--font-code); font-size: 11px; line-height: 1.7; color: var(--color-ink3); font-variant-numeric: slashed-zero tabular-nums; white-space: pre; min-height: calc(1.7em * 9); }
+.fx-hex { display: grid; grid-template-columns: 6.5ch 1fr auto; gap: 1.5ch; padding: 0 var(--space-1); }
+.fx-hex .h { color: var(--color-ink2); }
+.fx-hex.is-match { background: var(--color-signalWash); box-shadow: inset 2px 0 0 var(--color-signal); color: var(--color-signal); }
+.fx-hex.is-match .h { color: var(--color-signal); }
+
+/* ===== H1 ホログラムのカード ===== */
+.fx-holo {
+  --hx: .3; --hy: .3;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4);
+  background: var(--color-panel); border: 1px solid var(--color-lineStrong);
+  transform: perspective(900px) rotateX(calc((var(--hy) - .5) * -7deg)) rotateY(calc((var(--hx) - .5) * 9deg));
+}
+.fx-holo::before { /* 細い走査線（QR の下にだけ敷く） */
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ambient) 8%, transparent) 0 1px, transparent 1px 3px);
+}
+.fx-holo::after { /* 斜めの光の帯（傾き・ポインタで動く） */
+  content: ''; position: absolute; inset: -60%; z-index: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(115deg,
+    transparent 38%,
+    color-mix(in srgb, var(--color-ambient) 20%, transparent) 45%,
+    color-mix(in srgb, var(--color-signal) 22%, transparent) 50%,
+    color-mix(in srgb, var(--color-ambient) 20%, transparent) 55%,
+    transparent 62%);
+  transform: translate(calc((var(--hx) - .5) * 46%), calc((var(--hy) - .5) * 46%));
+}
+.fx-holo > * { position: relative; z-index: 1; }
+.fx-holo-h { display: flex; align-items: baseline; gap: var(--space-2); }
+.fx-holo-h .c-lbl:last-child { margin-left: auto; }
+.fx-holo-plate { position: relative; z-index: 3; aspect-ratio: 1; }
+.fx-holo-plate canvas { image-rendering: pixelated; }
+.fx-live { display: flex; align-items: center; gap: var(--space-2); }
+.fx-live svg { flex: 1; min-width: 0; width: 100%; height: var(--space-4); overflow: hidden; }
+.fx-live path { fill: none; stroke: var(--color-ambient); stroke-width: 1.2; opacity: .8; animation: fx-live 1.6s linear infinite; }
+.fx-live path + path { stroke: var(--color-signal); opacity: .7; animation-duration: 2.3s; animation-direction: reverse; }
+@keyframes fx-live { to { transform: translateX(-24px); } }
+.fx-live time { font-family: var(--font-num); font-stretch: 87.5%; font-variant-numeric: tabular-nums; font-size: var(--text-numMd-size); font-weight: var(--text-numMd-weight); }
+
+/* ===== H2 投影 ===== */
+.fx-proj { position: relative; }
+.fx-proj::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ambient) 14%, transparent) 0 1px, transparent 1px 3px);
+  animation: fx-proj-scan 560ms var(--ease-enter) forwards;
+}
+@keyframes fx-proj-scan { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ===== D1 レーダー / D3 波形 ===== */
+.fx-radar { position: relative; aspect-ratio: 1; width: min(100%, 300px); justify-self: center; }
+.fx-scope { position: relative; height: calc(var(--space-16) * 1.5); border: 1px solid var(--color-line); background: var(--color-term); }
+.fx-scope-l { display: flex; justify-content: space-between; }
+
+/* ===== D2 区切りメーター ===== */
+.fx-meter { display: grid; grid-template-columns: 9.5em 1fr auto; white-space: nowrap; gap: var(--space-3); align-items: center; font-size: var(--text-small-size); }
+.fx-seg { display: inline-grid; grid-auto-flow: column; gap: 2px; justify-content: start; }
+.fx-seg i { width: calc(var(--space-1) * 1.5); height: var(--space-4); background: var(--color-field); border: 1px solid var(--color-line); transition: background var(--dur-react) var(--ease-react), border-color var(--dur-react) var(--ease-react); }
+.is-ok .fx-seg i.on { background: var(--color-ambient); border-color: var(--color-ambient); }
+.is-low .fx-seg i.on { background: var(--color-warning); border-color: var(--color-warning); }
+.fx-meter b { font-family: var(--font-num); font-stretch: 87.5%; font-variant-numeric: tabular-nums; font-size: var(--text-numMd-size); font-weight: var(--text-numMd-weight); line-height: 1; min-width: 2ch; text-align: right; }
+.fx-meter.is-empty b { color: var(--color-danger); }
+
+/* ===== D4 達成の格子 ===== */
+.fx-heat { display: grid; grid-template-columns: auto repeat(8, var(--space-4)); gap: 3px; align-items: center; justify-content: start; }
+.fx-heat .c-lbl { padding-right: var(--space-2); }
+.fx-heat .hd { font-family: var(--font-code); font-size: 9px; color: var(--color-ink3); text-align: center; }
+.fx-heat [data-c] { width: var(--space-4); height: var(--space-4); background: var(--color-field); border: 1px solid var(--color-line); transition: background var(--dur-react) var(--ease-react), border-color var(--dur-react) var(--ease-react); }
+.fx-heat [data-c].on { background: color-mix(in srgb, var(--color-ambient) 45%, var(--color-field)); border-color: color-mix(in srgb, var(--color-ambient) 70%, var(--color-field)); }
+.fx-heat [data-c].hot { background: var(--color-signal); border-color: var(--color-signal); box-shadow: var(--shadow-signal); }
+
+/* ===== K1 照準 ===== */
+.fx-lock { position: absolute; pointer-events: none; z-index: 4; }
+.fx-lock i { position: absolute; width: var(--space-3); height: var(--space-3); border: 0 solid currentColor; }
+.fx-lock .tl { left: 0; top: 0; border-width: 2px 0 0 2px; }
+.fx-lock .tr { right: 0; top: 0; border-width: 2px 2px 0 0; }
+.fx-lock .bl { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
+.fx-lock .br { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+.fx-lock.is-ok { color: var(--color-signal); }
+.fx-lock.is-ng { color: var(--color-danger); }
+.fx-lock-tag {
+  position: absolute; right: var(--space-4); top: 0; transform: translateY(-50%); padding: 0 var(--space-2); white-space: nowrap;
+  font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); line-height: 1.8; font-weight: 700;
+}
+.fx-lock.is-ok .fx-lock-tag { background: var(--color-signal); color: var(--color-onSignal); }
+.fx-lock.is-ng .fx-lock-tag { background: var(--color-danger); color: var(--color-bg); }
+.fx-lock-tag .sc-run { color: inherit; opacity: .55; }
+
+/* ===== K2 照合中 ===== */
+.fx-crack { font-family: var(--font-code); font-variant-numeric: slashed-zero; }
+.fx-ck-rows span { display: block; font-size: 12px; letter-spacing: .12em; line-height: 1.6; color: var(--color-ink3); white-space: pre; }
+.fx-ck-rows span:nth-child(2) { color: var(--color-ambient); }
+.fx-ck-bar { height: var(--space-1); margin: var(--space-2) 0; background: var(--color-field); }
+.fx-ck-bar i { display: block; height: 100%; background: var(--color-ambient); transform-origin: left; transform: scaleX(0); transition: transform 120ms linear; }
+.fx-ck-st { font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-ink2); font-weight: 500; }
+.fx-crack.is-ok .fx-ck-bar i { background: var(--color-signal); }
+.fx-crack.is-ok .fx-ck-st { color: var(--color-signal); }
+.fx-crack.is-ng .fx-ck-bar i { background: var(--color-danger); }
+.fx-crack.is-ng .fx-ck-st { color: var(--color-danger); }
+
+/* ===== 場面の枠（スマホ・PC）===== */
+.fx-scenes { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fill, minmax(375px, 1fr)); justify-items: center; }
+.fx-phone { display: grid; gap: var(--space-2); justify-items: start; }
+.fx-phone iframe { width: 375px; height: 720px; border: 1px solid var(--color-lineStrong); background: var(--color-bg); display: block; }
+.fx-pc iframe { width: 100%; height: 640px; border: 1px solid var(--color-lineStrong); background: var(--color-bg); display: block; }
+
+/* ===== 配色・レイアウトの提案 ===== */
+.fx-pal { display: grid; gap: var(--space-3); align-content: start; }
+.fx-sw { display: flex; gap: 2px; }
+.fx-sw i { flex: 1; height: var(--space-8); border: 1px solid var(--color-line); }
+.fx-pairs { display: grid; gap: 2px; font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: .04em; color: var(--color-ink2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-live path, .fx-caret.is-blink, .fx-proj::after { animation: none; }
+  .fx-holo { transform: none; }
+}
+@media (max-width: 900px) {
+  .fx-page { padding: var(--space-10) var(--space-5) var(--space-16); }
+}

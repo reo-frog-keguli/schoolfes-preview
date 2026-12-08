@@ -1,0 +1,6 @@
+/*
+ * 仕様書ページの書体（t3 サイバー角型・選択済み）。試作の表示用に Google Fonts から読み込む。
+ * 本番では書体ファイルを同梱して自前配信する（承認後）。Tektur は数字と記号だけを読み込む（英字の S と 5 が紛れるため）。
+ */
+@import url('https://fonts.googleapis.com/css2?family=Tektur:wdth,wght@75..100,400..900&text=0123456789%3A%2B-.%2F%25%2C&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@100..900&family=M+PLUS+1+Code:wght@100..700&display=swap');

@@ -1,0 +1,182 @@
+/* schoolfes 論理回路 — 部品の見た目（仕様書ページと演出の見本で共用）。トークンの CSS 変数だけを使う。 */
+/* ===== ここから schoolfes の追加（トークンの CSS 変数だけを使う） ===== */
+/* 書体の決まりごと：Tektur は幅 87.5%・桁幅そろえ、コード書体は 0 を点入りに */
+[style*="--font-num"], .c-num { font-family: var(--font-num); font-stretch: 87.5%; font-variant-numeric: tabular-nums; }
+[style*="--font-code"], .c-lbl, .c-code { font-variant-numeric: tabular-nums slashed-zero; }
+.hero p, .c-use { word-break: auto-phrase; }
+.c-note { margin: 0 0 var(--space-6); max-width: 60em; font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); }
+
+/* 部品見本の並べ方 */
+.c-specs { display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+@media (max-width: 900px) {
+  body.tweak-open .sheet { margin-right: auto; }
+  .sheet { padding: var(--space-12) var(--space-5) 160px; }
+  .c-stage { padding: var(--space-8) var(--space-4); }
+}
+.c-spec { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+.c-title { margin: 0; display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--text-h2-size); line-height: var(--text-h2-lh); font-weight: var(--text-h2-weight); }
+.c-title span { font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-ink3); font-weight: 400; }
+.c-use { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); }
+.c-stage {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start;
+  padding: var(--space-10) var(--space-6);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(var(--color-gridMajor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gridMajor) 1px, transparent 1px),
+    linear-gradient(var(--color-gridMinor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gridMinor) 1px, transparent 1px);
+  background-size: var(--space-10) var(--space-10), var(--space-10) var(--space-10), var(--space-2) var(--space-2), var(--space-2) var(--space-2);
+  background-position: -1px -1px;
+  border: 1px solid var(--color-line);
+}
+.c-stage > * { position: relative; z-index: 1; }
+.c-stage > canvas { z-index: 0; }
+.c-stage.is-tall { min-height: calc(var(--space-16) * 4); }
+.c-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.c-replay { justify-self: start; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-lineStrong); background: transparent; color: var(--color-ink2); font-family: var(--font-body); font-size: var(--text-small-size); cursor: pointer; }
+.c-replay:hover { color: var(--color-ink); border-color: var(--color-ink2); }
+
+/* 文字の型 */
+.c-lbl { font-family: var(--font-code); font-size: var(--text-label-size); line-height: var(--text-label-lh); letter-spacing: var(--text-label-ls); font-weight: var(--text-label-weight); color: var(--color-ink3); text-transform: uppercase; }
+.c-body { margin: 0; font-size: var(--text-body-size); line-height: var(--text-body-lh); font-weight: var(--text-body-weight); line-break: strict; word-break: auto-phrase; text-wrap: pretty; text-autospace: normal; }
+.c-h1 { margin: 0; font-size: var(--text-h1-size); line-height: var(--text-h1-lh); letter-spacing: var(--text-h1-ls); font-weight: var(--text-h1-weight); font-feature-settings: 'palt'; text-wrap: balance; }
+
+/* ボタン */
+.c-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%;
+  min-height: var(--space-12); padding: 0 var(--space-5);
+  border: 1px solid var(--color-signal); border-radius: var(--radius-none);
+  background: var(--color-signal); color: var(--color-onSignal);
+  font-family: var(--font-body); font-size: var(--text-h2-size); font-weight: var(--text-h2-weight); letter-spacing: var(--text-h2-ls);
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: transform var(--dur-react) var(--ease-react), box-shadow var(--dur-react) var(--ease-react), color var(--dur-react) var(--ease-react), border-color var(--dur-react) var(--ease-react);
+}
+.c-btn:hover:not(:disabled) { box-shadow: var(--shadow-signal); }
+.c-btn:active:not(:disabled) { transform: translateY(1px); }
+.c-btn:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.c-btn .c-arrow { font-family: var(--font-code); font-weight: var(--text-label-weight); }
+.c-btn.is-line { background: transparent; color: var(--color-ink); border-color: var(--color-lineStrong); }
+.c-btn.is-line:hover:not(:disabled) { border-color: var(--color-signal); color: var(--color-signal); box-shadow: none; }
+.c-btn:disabled { background: var(--color-field); border-color: var(--color-line); color: var(--color-ink3); cursor: default; }
+.c-btn.is-busy::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--space-16);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-bg) 22%, transparent), transparent);
+  animation: c-scan var(--dur-scan) var(--ease-scan) infinite;
+}
+@keyframes c-scan { from { transform: translateX(-100%); } to { transform: translateX(calc(var(--space-16) * 8)); } }
+
+/* 回路の入力 */
+.c-circuit { display: flex; align-items: center; }
+.c-term { flex: none; display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border: 1px solid var(--color-lineStrong); border-radius: var(--radius-node); background: var(--color-bg); font-family: var(--font-code); font-size: var(--text-label-size); color: var(--color-ink2); transition: all var(--dur-react) var(--ease-react); }
+.c-wire { flex: 0 0 var(--space-3); height: 1px; background: var(--color-lineStrong); transition: background var(--dur-react) var(--ease-react); }
+.c-field { flex: 1; min-width: 0; width: 0; height: var(--space-12); padding: 0 var(--space-4); border: 1px solid var(--color-lineStrong); border-radius: var(--radius-none); background: var(--color-field); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-body-size); font-weight: var(--text-body-weight); }
+.c-field::placeholder { color: var(--color-ink2); }
+.c-field:focus { outline: none; border-color: var(--color-signal); }
+.c-gate { flex: none; width: var(--space-8); height: var(--space-8); fill: var(--color-field); stroke: var(--color-lineStrong); stroke-width: 1.5; transition: fill var(--dur-react) var(--ease-react), stroke var(--dur-react) var(--ease-react); }
+.c-circuit[data-s='on'] .c-field { border-color: var(--color-signal); }
+.c-circuit[data-s='on'] .c-wire { background: var(--color-signal); }
+.c-circuit[data-s='on'] .c-term { border-color: var(--color-signal); background: var(--color-signal); color: var(--color-onSignal); box-shadow: var(--shadow-signal); }
+.c-circuit[data-s='on'] .c-gate { fill: var(--color-signal); stroke: var(--color-signal); }
+/* 通電は 入力 → ゲート → 出力 の順に（energize の長さを 3 つに分ける） */
+.c-circuit[data-s='on'] > :nth-child(1), .c-circuit[data-s='on'] > :nth-child(2), .c-circuit[data-s='on'] > :nth-child(3) { transition-delay: 0ms; }
+.c-circuit[data-s='on'] > :nth-child(4), .c-circuit[data-s='on'] > :nth-child(5) { transition-delay: calc(var(--dur-energize) / 3); }
+.c-circuit[data-s='on'] > :nth-child(6), .c-circuit[data-s='on'] > :nth-child(7) { transition-delay: calc(var(--dur-energize) * 2 / 3); }
+.c-circuit.is-reset * { transition: none !important; }
+.c-circuit[data-s='err'] .c-field { border-color: var(--color-danger); }
+.c-circuit[data-s='err'] .c-gate { stroke: var(--color-danger); stroke-dasharray: 3 3; }
+.c-circuit[data-s='err'] .c-out { border-color: var(--color-danger); color: var(--color-danger); }
+
+/* 図番と寸法線 */
+.c-dim { display: flex; align-items: center; gap: var(--space-2); }
+.c-dim b { font-size: var(--text-numMd-size); font-weight: var(--text-numMd-weight); line-height: 1; }
+.c-ln { position: relative; flex: 1; height: 1px; background: var(--color-lineStrong); }
+.c-ln::before, .c-ln::after { content: ''; position: absolute; top: calc(var(--space-2) / -2); width: 1px; height: var(--space-2); background: var(--color-lineStrong); }
+.c-ln::before { left: 0; } .c-ln::after { right: 0; }
+.c-ln.is-on, .c-ln.is-on::before, .c-ln.is-on::after { background: var(--color-signal); }
+
+/* パネル */
+.c-blk { position: relative; background: var(--color-panel); border: 1px solid var(--color-line); transition: border-color var(--dur-enter) var(--ease-enter); }
+.c-blk::before, .c-blk::after { content: ''; position: absolute; width: var(--space-1); height: var(--space-1); border: 1px solid var(--color-lineStrong); background: var(--color-bg); }
+.c-blk::before { top: calc(var(--space-1) / -2); left: calc(var(--space-1) / -2); }
+.c-blk::after { bottom: calc(var(--space-1) / -2); right: calc(var(--space-1) / -2); }
+.c-blk.is-live { border-color: var(--color-signal); }
+.c-blk-h { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-line); font-size: var(--text-small-size); font-weight: 700; letter-spacing: var(--text-small-ls); font-feature-settings: 'palt'; }
+.c-blk-h .c-ref { font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-signal); font-weight: var(--text-label-weight); }
+.c-blk-h .c-meta { margin-left: auto; font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); color: var(--color-ink3); font-weight: var(--text-label-weight); }
+.c-blk-b { padding: var(--space-4); display: grid; gap: var(--space-3); }
+.c-small { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); }
+.c-code { font-family: var(--font-code); font-size: var(--text-code-size); letter-spacing: var(--text-code-ls); line-height: var(--text-code-lh); font-weight: var(--text-code-weight); }
+
+/* 表題欄 */
+.c-tblock { display: grid; grid-template-columns: 1.3fr .8fr 1fr; background: var(--color-panel); border: 1px solid var(--color-line); }
+.c-tblock > div { padding: var(--space-2) var(--space-3); border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); min-width: 0; }
+.c-tblock > div:nth-child(3), .c-tblock > div:last-child { border-right: 0; }
+.c-tblock > div:nth-child(n + 4) { border-bottom: 0; }
+.c-tblock .c-wide { grid-column: span 2; }
+.c-tblock .c-lbl { display: block; }
+.c-tblock b { display: block; font-size: var(--text-numMd-size); line-height: var(--text-numMd-lh); font-weight: var(--text-numMd-weight); }
+.c-tblock b small, .c-gain small, .c-prize small { margin-left: var(--space-1); font-family: var(--font-body); font-size: var(--text-small-size); font-weight: var(--text-small-weight); color: var(--color-ink2); }
+.c-tblock .c-tb-name b { font-family: var(--font-body); font-size: var(--text-body-size); letter-spacing: .24em; font-weight: 700; }
+
+/* 状態 */
+.c-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-small-size); color: var(--color-ink2); }
+.c-badge::before { content: ''; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-node); border: 1px solid var(--color-ink3); }
+.c-badge.is-on { color: var(--color-ink); }
+.c-badge.is-on::before { border-color: var(--color-signal); background: var(--color-signal); box-shadow: var(--shadow-signal); }
+.c-tag { padding: 0 var(--space-1); border: 1px solid currentColor; font-family: var(--font-code); font-size: var(--text-label-size); line-height: var(--text-label-lh); letter-spacing: var(--text-label-ls); color: var(--color-ink3); }
+.c-tag.is-danger { color: var(--color-danger); }
+.c-tag.is-warn { color: var(--color-warning); }
+.c-msg { margin: 0; padding-left: var(--space-3); border-left: 2px solid var(--color-lineStrong); font-size: var(--text-small-size); line-height: var(--text-small-lh); color: var(--color-ink2); }
+.c-msg.is-err { border-color: var(--color-danger); color: var(--color-danger); }
+.c-msg.is-warn { border-color: var(--color-warning); color: var(--color-warning); }
+.c-msg.is-on { border-color: var(--color-signal); color: var(--color-ink); }
+
+/* 回路マップ */
+.c-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.c-map .bus, .c-map .stub { fill: none; stroke: var(--color-lineStrong); stroke-width: 1.5; }
+.c-map .stub.on { stroke: var(--color-signal); }
+.c-map .node { fill: var(--color-bg); stroke: var(--color-lineStrong); stroke-width: 1.5; }
+.c-map .node.on { fill: var(--color-signal); stroke: var(--color-signal); filter: drop-shadow(var(--shadow-signal)); }
+.c-map .node.cur { stroke: var(--color-ink); stroke-width: 2.5; }
+.c-map text { font-family: var(--font-code); font-size: 10px; fill: var(--color-ink3); letter-spacing: .04em; font-variant-numeric: slashed-zero; }
+.c-map text.on { fill: var(--color-signal); } .c-map text.cur { fill: var(--color-ink); }
+.c-legend { display: flex; gap: var(--space-4); }
+
+/* 結果 */
+.c-res { display: grid; gap: var(--space-4); padding: var(--space-5); background: var(--color-panel); border: 1px solid var(--color-signal); }
+.c-res-top { display: flex; align-items: baseline; gap: var(--space-3); }
+.c-res-h { margin: 0; font-size: var(--text-h1-size); line-height: 1; letter-spacing: .16em; font-weight: var(--text-h1-weight); color: var(--color-signal); }
+.c-gain { margin-left: auto; font-size: var(--text-numHero-size); line-height: var(--text-numHero-lh); font-weight: var(--text-numHero-weight); }
+
+/* 景品の行 */
+.c-prizes { background: var(--color-panel); border: 1px solid var(--color-line); }
+.c-prize { display: grid; grid-template-columns: var(--space-3) 1fr auto auto auto; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-line); transition: background var(--dur-react) var(--ease-react); }
+.c-prize:last-child { border-bottom: 0; }
+.c-prize.is-sel { background: var(--color-signalWash); }
+.c-prize .c-dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-node); border: 1px solid var(--color-ink3); }
+.c-prize.is-sel .c-dot { background: var(--color-signal); border-color: var(--color-signal); }
+.c-prize .c-pname { display: grid; font-size: var(--text-small-size); font-weight: 700; }
+.c-prize > b { font-size: var(--text-numMd-size); font-weight: var(--text-numMd-weight); line-height: 1; }
+.c-prize.is-out { color: var(--color-ink3); }
+.c-prize.is-out > b { color: var(--color-ink3); }
+.c-step { display: grid; grid-template-columns: repeat(3, var(--space-8)); border: 1px solid var(--color-lineStrong); }
+.c-step button, .c-step output { display: grid; place-items: center; height: var(--space-8); border: 0; background: var(--color-field); color: var(--color-ink); font-family: var(--font-code); font-size: var(--text-h2-size); }
+.c-step output { background: var(--color-bg); font-family: var(--font-num); font-stretch: 87.5%; }
+.c-step button:disabled { color: var(--color-ink3); }
+
+/* 印 */
+.c-stamp { display: grid; place-items: center; align-content: center; width: var(--space-16); height: var(--space-16); border: 2px solid var(--color-signal); border-radius: var(--radius-node); color: var(--color-signal); transform: rotate(-8deg); font-family: var(--font-code); font-size: var(--text-label-size); letter-spacing: var(--text-label-ls); line-height: var(--text-label-lh); }
+.c-stamp b { font-weight: 700; font-size: calc(var(--text-label-size) * .82); }
+
+/* 復号（lab.js の scramble が付けるクラス） */
+.sc { display: inline-block; text-align: center; white-space: pre; }
+.sc-word { white-space: nowrap; }
+.sc-run { color: var(--color-signal); }
+.sc-on { animation: c-sheen var(--dur-enter) var(--ease-enter); }
+@keyframes c-sheen { from { color: var(--color-signal); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-btn.is-busy::after, .sc-on { animation: none; }
+  .c-circuit *, .c-btn, .c-blk { transition: none !important; }
+}

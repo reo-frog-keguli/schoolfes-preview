@@ -1,0 +1,106 @@
+[data-mobile-layout] {
+  --mobile-inset: 20px;
+  --mobile-top: 20px;
+  --mobile-gap: 12px;
+  --mobile-heading: 26px;
+  --text-numMd-size: 1.0625rem;
+}
+
+:is([data-mobile-layout='compact'], [data-mobile-layout='adopted']) {
+  --mobile-inset: 16px;
+  --mobile-top: 16px;
+  --mobile-gap: 10px;
+  --mobile-heading: 24px;
+}
+
+[data-mobile-layout='map-first'], [data-mobile-layout='adopted'] #screen-question {
+  --mobile-inset: 24px;
+  --mobile-top: 24px;
+  --mobile-gap: 14px;
+  --mobile-heading: 26px;
+}
+
+[data-mobile-layout] .flow-header {
+  z-index: 1;
+  align-items: center;
+  padding-inline: var(--space-2);
+}
+
+[data-mobile-layout] .flow-nav a { padding-inline: clamp(4px, 2vw, 10px); }
+
+.mobile-review-menu { position: relative; }
+
+.mobile-review-menu summary {
+  display: list-item;
+  min-height: var(--space-12);
+  padding: 14px var(--space-2);
+  color: var(--color-ink2);
+  font-size: var(--text-small-size);
+  cursor: pointer;
+}
+
+.mobile-review-menu .flow-tools {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  width: min(224px, calc(100vw - 24px));
+  display: grid;
+  background: var(--color-panel);
+  border: 1px solid var(--color-lineStrong);
+  box-shadow: 0 8px 20px #0009;
+}
+
+.mobile-review-menu .flow-tools > * { justify-content: start; padding-inline: var(--space-4); }
+
+[data-mobile-layout] .flow-screen:not(#screen-staff) {
+  --text-h1-size: var(--mobile-heading);
+  --text-h2-size: .9375rem;
+  --text-body-lh: 1.65;
+  padding: var(--mobile-top) var(--mobile-inset) 28px;
+  gap: var(--mobile-gap);
+}
+
+[data-mobile-layout] :is(#screen-home, #screen-qr) > .c-body { color: var(--color-ink2); font-size: .875rem; }
+[data-mobile-layout] .flow-screen .c-tblock > div { padding: 8px 10px; }
+[data-mobile-layout] .flow-screen .c-tblock .c-lbl { margin-bottom: 2px; }
+[data-mobile-layout] .flow-screen .c-map { padding-block: 0; }
+[data-mobile-layout] .flow-screen .c-map text { font-size: 11px; }
+[data-mobile-layout] .flow-screen .c-legend { gap: var(--space-3); }
+[data-mobile-layout] .flow-screen .c-badge { font-size: .75rem; }
+[data-mobile-layout] #screen-question .flow-form { gap: var(--mobile-gap); }
+[data-mobile-layout] #screen-question .flow-circuit-host { padding-block: 0; }
+[data-mobile-layout] #screen-question .c-res { padding: var(--space-3); gap: var(--space-3); --text-numHero-size: 28px; }
+[data-mobile-layout] .flow-screen .fx-holo { padding: var(--space-3); }
+
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .flow-screen .c-tblock {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .flow-screen .c-tblock > div {
+  border-right: 1px solid var(--color-line);
+  border-bottom: 0;
+  padding-inline: var(--space-2);
+}
+
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .flow-screen .c-tblock > .c-tb-name {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--color-line);
+  border-right: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .c-tb-name .c-lbl { flex-shrink: 0; }
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .flow-screen .c-tblock > .c-wide { grid-column: auto; border-right: 0; }
+:is([data-mobile-layout='compact'], [data-mobile-layout='map-first'], [data-mobile-layout='adopted']) .c-tblock b small { font-size: .6875rem; margin-left: 2px; }
+
+[data-mobile-layout='adopted'] #screen-home .c-tblock .c-num { text-align: center; }
+
+[data-mobile-layout='map-first'] #screen-home > .c-tblock { margin-top: var(--space-1); }
+:is([data-mobile-layout='map-first'], [data-mobile-layout='adopted']) #screen-question > .flow-form { margin-block: var(--space-1); }
+
+@media (max-width: 350px) {
+  [data-mobile-layout], [data-mobile-layout='adopted'] #screen-question { --mobile-inset: 12px; }
+  [data-mobile-layout] .flow-nav a, .mobile-review-menu summary { padding-inline: 4px; }
+  [data-mobile-layout] .flow-screen .c-tblock > div { padding-inline: 6px; }
+}

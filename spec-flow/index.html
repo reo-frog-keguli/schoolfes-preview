@@ -1,0 +1,147 @@
+<!doctype html>
+<html data-public-preview lang="ja" data-palette="neon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>schoolfes — 論理回路・復号</title>
+  <link rel="stylesheet" href="../system/fonts.css">
+  <link rel="stylesheet" href="../system/tokens.css">
+  <link rel="stylesheet" href="../system/components.css">
+  <link rel="stylesheet" href="../cyber-fx/fx.css">
+  <link rel="stylesheet" href="./flow.css?v=7">
+  <link rel="stylesheet" href="./neon.css?v=6">
+  <link rel="stylesheet" href="./mobile-layout/preview.css?v=2">
+  <script type="module" src="./flow.js?v=12"></script>
+</head>
+<body>
+  <header class="flow-header">
+    <nav class="flow-nav" aria-label="試作画面">
+      <a data-screen="home" href="?screen=home" aria-current="page">回路マップ</a>
+      <a data-screen="question" href="?screen=question">問題 07</a>
+      <a data-screen="qr" href="?screen=qr">交換 QR</a>
+      <a data-screen="staff" data-lab-only href="?screen=staff">スタッフ</a>
+    </nav>
+    <div class="flow-tools">
+      <label><input id="motion-toggle" type="checkbox"> 動きを減らす</label>
+      <a class="flow-palette" id="palette-link" data-lab-only href="?theme=spec">藍のSPEC</a>
+      <a data-lab-only href="../system/spec-sheet.html">仕様書</a>
+      <a data-lab-only href="../cyber-fx/index.html">演出一覧</a>
+    </div>
+  </header>
+
+  <main class="flow-wrap">
+    <div class="flow-ambient" id="ambient" aria-hidden="true"></div>
+
+    <section class="flow-screen" id="screen-home" aria-labelledby="home-title">
+      <div class="c-tblock">
+        <div class="c-tb-name"><span class="c-lbl">チーム名</span><b id="home-team-name"></b></div>
+        <div><span class="c-lbl">チームID</span><b class="c-num">042</b></div>
+        <div><span class="c-lbl">残り時間</span><b class="c-num">42:18</b></div>
+        <div><span class="c-lbl">残高</span><b class="c-num"><span id="home-balance">120</span><small>PT</small></b></div>
+        <div class="c-wide"><span class="c-lbl">クリア</span><b class="c-num"><span id="home-progress">3</span><small>/ 8 問</small></b></div>
+      </div>
+      <div class="c-dim"><span class="c-lbl">Ref. H-01</span><span class="c-ln"></span><span class="c-lbl">Circuit Map</span></div>
+      <h1 class="c-h1" id="home-title">回路マップ</h1>
+      <div class="c-map">
+        <svg viewBox="0 0 343 76" id="home-map" role="img" aria-label="クリアした問題は 8 問中 3 問"></svg>
+      </div>
+      <div class="c-legend"><span class="c-badge is-on">クリア</span><span class="c-badge">未クリア</span></div>
+      <p class="c-body">問題をクリアすると、回路がつながります。</p>
+      <a class="c-btn" data-screen="question" href="?screen=question">問題 07 を開く <span class="c-arrow" aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="flow-screen" id="screen-question" aria-labelledby="question-title" hidden>
+      <div class="c-dim"><span class="c-lbl">Ref. Q-07</span><span class="c-ln flow-points" id="question-points" aria-hidden="true"><span class="flow-points-light"><span class="flow-points-fill"></span><span class="flow-points-head"></span></span></span><b class="c-num">10</b><span class="c-lbl">PT</span></div>
+      <h1 class="c-h1" id="question-title">仮問題 07</h1>
+      <p class="c-body" id="question-copy">回路の入力 A に「テスト」と入力して、出力 Y を確かめてください。</p>
+      <form class="flow-form" id="answer-form">
+        <div class="c-dim"><label class="c-lbl" for="answer-input">答え</label><span class="c-ln"></span><span class="c-lbl">Input A → Gate → Y</span></div>
+        <div class="flow-circuit-host">
+          <div class="c-circuit" id="answer-circuit" data-s="idle">
+            <span class="c-term" aria-hidden="true">A</span><span class="c-wire" aria-hidden="true"></span>
+            <input class="c-field" id="answer-input" name="answer" required autocomplete="off" placeholder="ここに入力">
+            <span class="c-wire" aria-hidden="true"></span>
+            <svg class="c-gate" viewBox="0 0 34 34" aria-hidden="true"><path d="M1 2 H17 A15 15 0 0 1 17 32 H1 Z" /></svg>
+            <span class="c-wire" aria-hidden="true"></span><span class="c-term c-out" aria-hidden="true">Y</span>
+          </div>
+          <canvas class="flow-answer-scan" id="answer-scan" aria-hidden="true" hidden></canvas>
+        </div>
+        <button class="c-btn" id="answer-submit" type="submit">送信 <span class="c-arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="c-msg" id="answer-feedback" role="status" aria-atomic="true">解答待ち</p>
+      <div class="fx-termbox" id="answer-check-box" aria-hidden="true" hidden><div class="fx-crack" id="answer-check"></div></div>
+      <section class="c-res" id="answer-result" aria-labelledby="result-title" hidden>
+        <div class="flow-answer-totals">
+          <h2 class="c-res-h" id="result-title">正解</h2>
+          <b class="c-gain c-num" id="answer-gain"><span data-fx-num>+10</span><small>PT</small></b>
+          <span class="c-lbl">残高</span>
+          <b class="c-num flow-answer-balance"><span id="answer-balance"></span><small>PT</small></b>
+        </div>
+        <a class="c-btn is-line" data-screen="home" href="?screen=home">回路マップへ戻る <span class="c-arrow" aria-hidden="true">→</span></a>
+      </section>
+      <button class="c-btn is-line" id="answer-reset" type="button">解答をやり直す</button>
+    </section>
+
+    <section class="flow-screen" id="screen-qr" aria-labelledby="qr-title" hidden>
+      <div class="c-dim"><span class="c-lbl">Ref. X-01</span><span class="c-ln"></span><span class="c-lbl">Exchange</span></div>
+      <h1 class="c-h1" id="qr-title">景品交換</h1>
+      <div class="fx-holo" id="qr-card">
+        <div class="fx-holo-h"><span class="c-lbl">Exchange Pass</span><span class="c-lbl">DEV · 仮</span></div>
+        <div class="fx-holo-h"><b class="c-num">042</b><span class="c-small">チーム（仮）</span><span class="c-code" id="qr-code">K7Q3-9XA2</span></div>
+        <div class="fx-holo-plate" id="qr-plate" aria-hidden="true"></div>
+        <div class="fx-live">
+          <svg viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 8 q3 -7 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0" />
+            <path d="M0 9 q4 -5 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0" />
+          </svg>
+          <time data-fx-clock aria-hidden="true">--:--:--</time>
+        </div>
+      </div>
+      <p class="c-msg is-warn">有効期限まで <span class="c-num" id="qr-time">20</span> 秒（試作）。この QR は読み取れません。</p>
+      <button class="c-btn is-line" id="qr-replay" type="button">交換パスを再表示</button>
+    </section>
+
+    <section class="flow-screen flow-staff" id="screen-staff" aria-labelledby="staff-title" hidden>
+      <aside class="flow-staff-nav" aria-label="スタッフの試作画面">
+        <span class="c-lbl">SF-SYS · STAFF</span>
+        <span class="flow-staff-current"><span class="c-lbl">02</span> 交換</span>
+      </aside>
+      <div class="flow-staff-main">
+        <div class="c-dim"><span class="c-lbl">Sheet S-02</span><span class="c-ln"></span><span class="c-lbl">Exchange</span></div>
+        <h1 class="c-h1" id="staff-title">景品交換</h1>
+        <div class="flow-staff-panels">
+          <section class="c-blk is-live" aria-labelledby="lookup-title">
+            <h2 class="c-blk-h" id="lookup-title"><span class="c-ref">B-01</span><span>交換コードを照会</span><span class="c-meta">Input</span></h2>
+            <div class="c-blk-b">
+              <form class="flow-form" id="lookup-form">
+                <label class="c-lbl" for="lookup-input">交換コード</label>
+                <input class="c-field c-code" id="lookup-input" name="code" required autocomplete="off" spellcheck="false" placeholder="K7Q3-9XA2">
+                <button class="c-btn" id="lookup-submit" type="submit">照会 <span class="c-arrow" aria-hidden="true">→</span></button>
+              </form>
+              <p class="c-msg" id="lookup-feedback" role="status" aria-atomic="true">試作では K7Q3-9XA2 を使えます。</p>
+              <div class="fx-termbox" aria-hidden="true"><div class="fx-hexdump" id="lookup-dump"></div></div>
+              <button class="c-btn is-line" id="exchange-reset" type="button">はじめから照会</button>
+            </div>
+          </section>
+          <section class="c-blk" id="exchange-team" aria-labelledby="exchange-title" hidden>
+            <h2 class="c-blk-h" id="exchange-title"><span class="c-ref">B-02</span><span>交換内容</span><span class="c-meta">T-042</span></h2>
+            <div class="c-blk-b">
+              <dl class="flow-team">
+                <div><dt class="c-lbl">チーム</dt><dd id="staff-team-name">042（仮）</dd></div>
+                <div><dt class="c-lbl">残高</dt><dd><b class="c-num" id="staff-balance">120</b> PT</dd></div>
+              </dl>
+              <div class="c-prizes">
+                <div class="c-prize is-sel"><i class="c-dot" aria-hidden="true"></i><span class="c-pname">[DEV] 仮景品 1<span class="c-lbl">PRZ-001 · 在庫</span><span class="fx-meter" id="staff-meter-one"><span class="m" aria-hidden="true"></span><b>18</b></span></span><b class="c-num">10<small>PT</small></b><span class="c-small">交換 1 点</span></div>
+                <div class="c-prize"><i class="c-dot" aria-hidden="true"></i><span class="c-pname">[DEV] 仮景品 2<span class="c-lbl">PRZ-002 · 在庫</span><span class="fx-meter" id="staff-meter-two"><span class="m" aria-hidden="true"></span><b>5</b></span></span><b class="c-num">30<small>PT</small></b><span class="c-small">交換なし</span></div>
+              </div>
+              <button class="c-btn" id="exchange-confirm" type="button">交換を確定する <span class="c-arrow" aria-hidden="true">→</span></button>
+              <div class="flow-stamp" id="exchange-receipt" hidden><div class="c-stamp" aria-hidden="true"><span>交換</span><b>APPROVED</b></div><div><p class="c-small">交換を記録しました</p><span class="c-lbl">No.</span> <b class="c-code" id="receipt-number">R-0193</b></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <aside class="flow-staff-log" aria-label="操作の記録"><span class="c-lbl">Log · 操作の記録</span><div class="fx-term" id="staff-log"></div></aside>
+    </section>
+  </main>
+</body>
+</html>

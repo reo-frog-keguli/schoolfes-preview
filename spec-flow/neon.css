@@ -1,0 +1,168 @@
+/* 白ネオンの試作。回路・フォーム・演出は基底の SPEC と共用する。 */
+:root[data-palette='neon'] {
+  --color-bg: #07080a;
+  --color-panel: #11141b;
+  --color-field: #171b25;
+  --color-active: #202631;
+  --color-gridMajor: #dce9ff1c;
+  --color-line: #414957;
+  --color-lineStrong: #748198;
+  --color-ink: #f2f6fc;
+  --color-ink2: #c3ccd9;
+  --color-ink3: #a3afc2;
+  --color-signal: #f5faff;
+  --color-onSignal: #11151c;
+  --color-signalWash: #242c39;
+  --color-danger: #efb3ba;
+  --color-warning: #e8c798;
+  --color-ambient: #dce9ff;
+  --shadow-signal: 0 0 8px #f5faff72, 0 0 19px #b7d5ff3d;
+  --flow-grid-intensity: 0.58;
+  --text-h1-size: clamp(1.875rem, 3.2vw, 2.25rem);
+  --text-h1-lh: 1.23;
+  --text-h1-ls: .01em;
+  --text-h2-size: 1.0625rem;
+  --text-h2-ls: .025em;
+  --text-body-lh: 1.75;
+  --text-label-ls: .085em;
+  --text-numMd-size: 1.3125rem;
+}
+
+[data-palette='neon'] body { background-image: none; }
+
+[data-palette='neon'] .flow-header {
+  padding-inline: max(var(--space-4), calc((100% - 1440px) / 2));
+  background: var(--color-bg);
+}
+
+.flow-tools .flow-palette {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+[data-palette='neon'] .flow-nav a[aria-current='page'] { color: var(--color-signal); }
+[data-palette='neon'] .flow-ambient {
+  --flow-dot: #dce9ff65;
+  opacity: .8;
+  background-image:
+    linear-gradient(var(--color-gridMajor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gridMajor) 1px, transparent 1px);
+  background-size: var(--space-10) var(--space-10);
+}
+
+/* 方眼の中に置いた粒を、濃淡の違う二層で浮かせる。 */
+[data-palette='neon'] .flow-ambient::before,
+[data-palette='neon'] .flow-ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .42;
+}
+
+[data-palette='neon'] .flow-ambient::before {
+  background-image:
+    radial-gradient(circle at 9px 11px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 28px 29px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 54px 14px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 72px 26px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 13px 53px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 29px 71px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 50px 60px, var(--flow-dot) .35px, transparent 1px),
+    radial-gradient(circle at 69px 71px, var(--flow-dot) .35px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+[data-palette='neon'] .flow-ambient::after {
+  background-image:
+    radial-gradient(circle at 26px 9px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 12px 29px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 69px 10px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 54px 32px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 105px 24px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 30px 54px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 10px 72px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 65px 53px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 109px 53px, var(--flow-dot) .2px, transparent .9px),
+    radial-gradient(circle at 94px 71px, var(--flow-dot) .2px, transparent .9px);
+  background-size: 120px 80px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-palette='neon']:not([data-motion='reduced']) .flow-ambient::before {
+    animation: flow-dot-drift 5.6s ease-in-out -1.2s infinite;
+  }
+
+  [data-palette='neon']:not([data-motion='reduced']) .flow-ambient::after {
+    animation: flow-dot-drift 7.9s ease-in-out -4.6s infinite reverse;
+  }
+}
+
+@keyframes flow-dot-drift {
+  0%, 100% { opacity: .22; transform: translateY(1px); }
+  34% { opacity: .64; transform: translateY(-2px); }
+  57% { opacity: .38; transform: translateY(-1px); }
+  72% { opacity: .5; transform: translateY(-1.5px); }
+}
+
+[data-palette='neon'] .flow-screen:not(#screen-staff) {
+  width: min(100%, calc(var(--space-16) * 8));
+  gap: var(--space-5);
+  padding-top: clamp(var(--space-8), 7vw, var(--space-16));
+}
+
+[data-palette='neon'] .flow-screen .c-h1 { text-wrap: pretty; }
+[data-palette='neon'] .flow-screen .c-body { max-inline-size: 34ch; }
+[data-palette='neon'] .flow-screen .c-tblock > div { padding-block: var(--space-3); }
+[data-palette='neon'] .flow-screen .c-tblock .c-lbl { margin-bottom: var(--space-1); }
+[data-palette='neon'] .flow-screen .c-map { padding-block: var(--space-1); }
+[data-palette='neon'] #screen-question .flow-form { gap: var(--space-3); }
+[data-palette='neon'] #screen-question .flow-circuit-host { padding-block: var(--space-1); }
+[data-palette='neon'] #screen-question .c-res { padding: var(--space-6); }
+
+/* 白い芯に冷たいにじみを重ね、強い反射は面の縁に置く。 */
+[data-palette='neon'] :is(.c-tblock, .c-blk, .c-res, .fx-holo) {
+  background-image: linear-gradient(122deg, #d8e8ff29, #eef4ff0c 15%, transparent 43%, transparent 69%, #f5ebff13 87%, transparent);
+  box-shadow: inset 0 1px 0 #f3f7ff25;
+}
+
+[data-palette='neon'] .c-res {
+  border-color: #e8f1ffb8;
+  box-shadow: inset 0 1px 0 #f3f7ff7a, 0 0 24px #acd3ff24;
+}
+
+[data-palette='neon'] .c-btn:not(.is-line):not(:disabled) {
+  background-image: linear-gradient(115deg, #d8e3f5, #fff 26%, #e8f0fb 52%, #fff 65%, #d7e3f6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 13px #d1e5ff4a;
+}
+
+[data-palette='neon'] .c-btn:not(.is-line):hover:not(:disabled) { box-shadow: var(--shadow-signal); }
+[data-palette='neon'] .c-btn:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 4px; }
+
+/* 面で作業の階層を分け、信号色は実行・選択・結果の印に使う。 */
+[data-palette='neon'] .c-blk.is-live { border-color: var(--color-lineStrong); }
+[data-palette='neon'] .c-blk-h .c-ref { color: var(--color-ink3); }
+[data-palette='neon'] .c-btn:disabled { color: var(--color-ink3); }
+[data-palette='neon'] .flow-staff-main { gap: var(--space-5); padding: var(--space-8); }
+[data-palette='neon'] .flow-staff-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+[data-palette='neon'] .flow-staff-nav, [data-palette='neon'] .flow-staff-log { padding: var(--space-6) var(--space-4); }
+[data-palette='neon'] .flow-staff-log { background: var(--color-bg); }
+[data-palette='neon'] .flow-staff-log .fx-term { font-size: var(--text-small-size); line-height: 1.65; }
+[data-palette='neon'] #lookup-dump { container-type: inline-size; overflow-x: auto; }
+[data-palette='neon'] #lookup-dump .fx-hex { white-space: nowrap; }
+[data-palette='neon'] .fx-holo { padding: var(--space-5); }
+
+@container (max-width: 285px) {
+  [data-palette='neon'] #lookup-dump .fx-hex { grid-template-columns: 6.5ch minmax(0, 1fr); }
+  [data-palette='neon'] #lookup-dump .fx-hex .s { display: none; }
+}
+
+@media (max-width: 760px) {
+  [data-palette='neon'] .flow-header { padding-inline: var(--space-2); }
+  [data-palette='neon'] .flow-screen:not(#screen-staff) { gap: var(--space-4); }
+  [data-palette='neon'] #screen-question .c-res { padding: var(--space-4); }
+  [data-palette='neon'] .flow-staff-main { gap: var(--space-4); padding: var(--space-4); }
+  [data-palette='neon'] .flow-staff-panels { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  [data-palette='neon'] .flow-staff-nav, [data-palette='neon'] .flow-staff-log { padding: var(--space-4); }
+}
