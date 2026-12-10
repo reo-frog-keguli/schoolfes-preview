@@ -1,0 +1,174 @@
+/* 背景の空間（試作）。部品は白ネオン（neon）をそのまま使い、地は canvas が描く深い紺。 */
+:root[data-space] {
+  --color-bg: #050b1f;
+  --color-panel: #0a1232de;
+  --color-field: #0d1740eb;
+  --color-active: #17234b;
+  --color-signalWash: #1b2850;
+  --color-gridMajor: transparent;
+  background: #050b1f;
+}
+
+[data-space] body { background: transparent; }
+
+/* 背景の空間を描くあいだは、Codex の方眼の波と漂う点（.flow-ambient）を休ませる。?bg=grid とスタッフ画面では元のまま */
+[data-space] .flow-ambient { display: none; }
+.space-canvas[hidden] { display: none; }
+
+.space-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+/* WebGL が無いとき・読み込み前の地 */
+:root[data-space].no-gl,
+:root[data-space]:not(.gl-on) body {
+  background:
+    radial-gradient(60% 55% at 66% 40%, #0d1a3d 0%, transparent 70%),
+    radial-gradient(45% 30% at 10% 100%, #0b1830 0%, transparent 70%),
+    #040919;
+}
+
+:root[data-space][data-palette='neon'] .flow-header {
+  background: #050b1fd1;
+  border-bottom-color: #dce9ff1f;
+}
+
+[data-space] .flow-screen > .c-body,
+[data-space] .flow-screen > .c-small { background: transparent; }
+
+[data-space] .c-msg { text-shadow: 0 0 6px #050b1f; }
+
+/* ---- 交換パス ---- */
+.space-pass {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  background-color: #0a12328c;
+  box-shadow: inset 0 1px 0 #f3f7ff25;
+  transition: background-color 360ms ease-out;
+}
+
+/* 粒は板の後ろ（canvas）で集まるので、集合のあいだは板を透かす */
+.space-pass:has(.is-assembling) {
+  background-color: #0a123214;
+  transition: none;
+}
+
+.space-pass-h,
+.space-pass-f {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.space-pass-h { justify-content: space-between; }
+.space-pass-f .c-code { margin-left: auto; }
+
+.space-qr-slot {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-3);
+}
+
+.space-qr {
+  --frame: 1;
+  position: relative;
+  width: 232px;
+  aspect-ratio: 1;
+  transform-origin: 50% 50%;
+}
+
+.space-qr::before,
+.space-qr::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  opacity: var(--frame);
+}
+
+.space-qr::before {
+  border: 1px solid #e8f1ffb3;
+  background: #dce9ff08;
+  box-shadow: 0 0 18px #acd3ff2e, inset 0 0 22px #acd3ff12;
+}
+
+/* 四隅の印 */
+.space-qr::after {
+  inset: -14px;
+  background:
+    linear-gradient(#f5faff, #f5faff) top left / 14px 2px no-repeat,
+    linear-gradient(#f5faff, #f5faff) top left / 2px 14px no-repeat,
+    linear-gradient(#f5faff, #f5faff) top right / 14px 2px no-repeat,
+    linear-gradient(#f5faff, #f5faff) top right / 2px 14px no-repeat,
+    linear-gradient(#f5faff, #f5faff) bottom left / 14px 2px no-repeat,
+    linear-gradient(#f5faff, #f5faff) bottom left / 2px 14px no-repeat,
+    linear-gradient(#f5faff, #f5faff) bottom right / 14px 2px no-repeat,
+    linear-gradient(#f5faff, #f5faff) bottom right / 2px 14px no-repeat;
+}
+
+.space-qr-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 120ms linear;
+}
+
+.space-qr.is-assembling .space-qr-svg {
+  opacity: 0;
+  transition: none;
+}
+
+/* ---- 試作の切り替え（ラボのみ） ---- */
+.space-lab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  width: 272px;
+  padding: var(--space-3);
+  border: 1px solid #dce9ff2e;
+  background: #050b1feb;
+  color: var(--color-ink2);
+  font-size: var(--text-small-size);
+}
+
+.space-lab-variants { display: flex; gap: var(--space-1); }
+
+.space-lab button {
+  min-height: 40px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.space-lab-variants button { flex: 1; }
+.space-lab button b { font-family: var(--font-code, monospace); }
+.space-lab button[aria-pressed='true'] { border-color: var(--color-signal); background: var(--color-signal); color: var(--color-onSignal); }
+.space-lab button:focus-visible, .space-lab summary:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+.space-lab-note { margin: 0; line-height: 1.6; }
+.space-lab-knobs summary { min-height: 32px; padding-block: 6px; cursor: pointer; }
+.space-lab-knobs label { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: var(--space-2); min-height: 32px; }
+.space-lab-knobs input[type='range'] { accent-color: var(--color-signal); }
+.space-lab-actions { display: flex; gap: var(--space-1); margin-top: var(--space-2); }
+.space-lab-actions button { flex: 1; }
+.space-lab-fps { font-family: var(--font-code, monospace); color: var(--color-ink3); }
+
+@media (max-width: 700px) {
+  [data-space-lab] .flow-wrap { padding-bottom: 132px; }
+  .space-lab { left: var(--space-2); right: var(--space-2); bottom: var(--space-2); width: auto; padding: var(--space-2); }
+  .space-lab-note { display: none; }
+  .space-lab-variants button { min-height: 36px; font-size: 11px; }
+}

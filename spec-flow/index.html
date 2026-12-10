@@ -11,9 +11,12 @@
   <link rel="stylesheet" href="./flow.css?v=7">
   <link rel="stylesheet" href="./neon.css?v=6">
   <link rel="stylesheet" href="./mobile-layout/preview.css?v=2">
-  <script type="module" src="./flow.js?v=12"></script>
+  <link rel="stylesheet" href="../cyber-space/space.css?v=2">
+  <script type="importmap">{ "imports": { "uqr": "../vendor/uqr.mjs" } }</script>
+  <script type="module" src="./flow.js?v=13"></script>
 </head>
 <body>
+  <canvas class="space-canvas" id="space" aria-hidden="true" hidden></canvas>
   <header class="flow-header">
     <nav class="flow-nav" aria-label="試作画面">
       <a data-screen="home" href="?screen=home" aria-current="page">回路マップ</a>
@@ -97,7 +100,16 @@
           <time data-fx-clock aria-hidden="true">--:--:--</time>
         </div>
       </div>
-      <p class="c-msg is-warn">有効期限まで <span class="c-num" id="qr-time">20</span> 秒（試作）。この QR は読み取れません。</p>
+      <div class="space-pass" id="qr-pass" hidden>
+        <div class="space-pass-h"><span class="c-lbl">Exchange Pass</span><span class="c-lbl">DEV · 仮</span></div>
+        <div class="space-qr-slot">
+          <div class="space-qr" id="qr-panel">
+            <svg class="space-qr-svg" id="qr-svg" role="img" aria-label="交換用の QR コード（仮）" shape-rendering="crispEdges"></svg>
+          </div>
+        </div>
+        <div class="space-pass-f"><b class="c-num">042</b><span class="c-small">チーム（仮）</span><span class="c-code" id="qr-pass-code">K7Q3-9XA2</span></div>
+      </div>
+      <p class="c-msg is-warn" id="qr-note">有効期限まで <span class="c-num" id="qr-time">20</span> 秒（試作）。<span id="qr-note-tail">この QR は読み取れません。</span></p>
       <button class="c-btn is-line" id="qr-replay" type="button">交換パスを再表示</button>
     </section>
 

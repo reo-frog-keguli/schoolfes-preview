@@ -3,6 +3,8 @@ import { gridLight } from '../cyber-direction/shared/gridlight.js?v=2';
 import { applyMobileLayout } from './mobile-layout/preview.js?v=2';
 import { pointsMeter } from './points-meter.js?v=2';
 import { answerScan } from './answer-scan.js';
+import { encode } from 'uqr';
+import { createSpace } from '../cyber-space/space.js?v=2';
 
 const root = document.documentElement;
 const byId = (id) => document.getElementById(id);
@@ -13,6 +15,28 @@ const specPalette = initialParams.get('theme') === 'spec';
 const mobileLayout = initialParams.get('mobile-layout');
 root.toggleAttribute('data-public-preview', publicPreview);
 root.dataset.palette = specPalette ? 'spec' : 'neon';
+
+// 背景の空間（C 案：透けて揺れる点描の化け物。../cyber-space/）。Codex の背景と QR も残してある：
+// ?bg=grid で方眼の波と漂う点、?qr=holo でホログラムの QR に戻る。藍の SPEC とスタッフ画面は元の背景のまま
+const spaceWanted = !specPalette && initialParams.get('bg') !== 'grid';
+const holoQr = !spaceWanted || initialParams.get('qr') === 'holo';
+const spaceCanvas = document.getElementById('space');
+let space = null;
+if (spaceWanted && !initialParams.has('nogl')) {
+  try {
+    space = createSpace(spaceCanvas, {
+      variant: 'c',
+      onLost: () => {
+        space = null;
+        root.classList.replace('gl-on', 'no-gl');
+        updateMotion();
+      },
+    });
+  } catch {
+    space = null;
+  }
+}
+root.classList.add(space ? 'gl-on' : 'no-gl');
 const screenLinks = [...document.querySelectorAll('a[data-screen]')];
 const screenNav = document.querySelector('.flow-nav');
 const paletteLink = byId('palette-link');
@@ -44,10 +68,20 @@ function updateMotion() {
     if (answerForm.hasAttribute('data-analyzing')) formScan.start();
   }
   wave?.stop();
+  wave = undefined;
+  const spaceOn = spaceWanted && currentScreen !== 'staff';
+  root.toggleAttribute('data-space', spaceOn);
+  spaceCanvas.hidden = !(spaceOn && space);
+  space?.setPaused(!spaceOn);
+  if (spaceOn) {
+    space?.refresh();
+    return;
+  }
+  if (paused) return;
   const settings = getComputedStyle(root);
   const intensity = Number(settings.getPropertyValue('--flow-grid-intensity')) || 0.9;
   const cell = Number.parseFloat(settings.getPropertyValue('--space-10')) || 40;
-  wave = paused ? undefined : gridLight({
+  wave = gridLight({
     host: byId('ambient'), mode: 'wave', cell, dur: fx.dur('ambient'), rest: 1200,
     ease: 'sine', rgb: fx.rgb('ambient'), intensity, varyWave: !specPalette,
   });
@@ -188,6 +222,7 @@ answerForm.addEventListener('submit', async (event) => {
   answerFeedback.textContent = '正解です。10ポイントを獲得しました。';
   const lockReady = fx.lockOn(answerInput, { host: answerCircuit.parentElement, ok: true, label: 'MATCH' });
   answerCircuit.dataset.s = 'on';
+  space?.decode();
   await wait(answerRevealDelay);
   if (attempt === answerVersion) {
     showAnswer(true);
@@ -204,9 +239,21 @@ const qrCard = byId('qr-card');
 const qrPlate = byId('qr-plate');
 const qrTime = byId('qr-time');
 const qrReplay = byId('qr-replay');
+const qrPass = byId('qr-pass');
+const qrPanel = byId('qr-panel');
+const qrSvg = byId('qr-svg');
+const qrPassCode = byId('qr-pass-code');
+const qrNote = byId('qr-note');
+const QR_PAD = 4;
+const QR_LIFE = 20;
 let qrVersion = 0;
 let qrTimer;
 let qrHolo;
+
+qrCard.hidden = !holoQr;
+qrPass.hidden = holoQr;
+qrNote.classList.toggle('is-warn', holoQr);
+byId('qr-note-tail').textContent = holoQr ? 'この QR は読み取れません。' : '読み取れないときは、コードをスタッフに伝えてください。';
 
 function stopQr() {
   qrVersion++;
@@ -215,9 +262,13 @@ function stopQr() {
   qrHolo = undefined;
   qrPlate.replaceChildren();
   qrReplay.disabled = false;
+  qrPanel.classList.remove('is-assembling');
+  qrPanel.style.transform = '';
+  qrPanel.style.removeProperty('--frame');
 }
 
-async function playQr() {
+// Codex のホログラム QR（?qr=holo）
+async function playHoloQr() {
   stopQr();
   const playback = qrVersion;
   qrReplay.disabled = true;
@@ -245,6 +296,70 @@ async function playQr() {
     assembled.cv.remove();
   }, 250);
 }
+
+function renderQr(matrix) {
+  const n = matrix.length + QR_PAD * 2;
+  let d = '';
+  matrix.forEach((row, y) => row.forEach((on, x) => {
+    if (on) d += `M${x + QR_PAD} ${y + QR_PAD}h1v1h-1z`;
+  }));
+  qrSvg.setAttribute('viewBox', `0 0 ${n} ${n}`);
+  qrSvg.innerHTML = `<rect width="${n}" height="${n}" fill="#eef3fb"/><path d="${d}" fill="#0a1131"/>`;
+}
+
+// 背景に浮かぶ 3D パネルへ粒が量子集合して QR になる（C 案）。最後は正面・静止・くっきりした SVG
+async function playSpaceQr(mode = 'full') {
+  if (mode === 'full') stopQr();
+  else {
+    qrVersion++;
+    clearInterval(qrTimer);
+  }
+  const run = qrVersion;
+  const code = demoTeam.code;
+  const matrix = encode(code, { ecc: 'M', border: 0 }).data;
+  renderQr(matrix);
+  qrSvg.setAttribute('aria-label', `交換用の QR コード（仮）${code}`);
+  qrPassCode.textContent = code;
+  if (mode === 'full') void fx.tumbler(qrPassCode);
+  if (!space || fx.reduced()) {
+    qrPanel.classList.remove('is-assembling');
+    space?.settle();
+  } else {
+    qrPanel.classList.add('is-assembling');
+    qrPanel.style.transform = 'none';
+    const rect = qrSvg.getBoundingClientRect();
+    if (mode === 'full') {
+      qrPanel.style.setProperty('--frame', '0');
+      space.setScreen('qr');
+    }
+    await space.assembleQR({
+      matrix, rect, pad: QR_PAD, mode,
+      onPose: ({ t, rx, ry, z, persp }) => {
+        if (run !== qrVersion || mode !== 'full') return;
+        qrPanel.style.transform = `perspective(${persp}px) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        qrPanel.style.setProperty('--frame', String(Math.min(1, Math.max(0, (t - 0.2) / 0.4))));
+      },
+    });
+    if (run !== qrVersion) return;
+    qrPanel.style.transform = '';
+    qrPanel.style.removeProperty('--frame');
+    qrPanel.classList.remove('is-assembling');
+    setTimeout(() => run === qrVersion && space?.releaseQR(), 130);
+    space.settle();
+  }
+  // 期限が来たら同じ交換パスを短く組み直す（試作。本番の再発行の規則は未決定）
+  let left = QR_LIFE;
+  qrTime.textContent = String(left);
+  qrTimer = setInterval(() => {
+    left -= 1;
+    qrTime.textContent = String(Math.max(0, left));
+    if (left > 0) return;
+    clearInterval(qrTimer);
+    void playSpaceQr('reissue');
+  }, 1000);
+}
+
+const playQr = () => (holoQr ? playHoloQr() : playSpaceQr('full'));
 
 qrReplay.addEventListener('click', playQr);
 
@@ -360,6 +475,32 @@ exchangeConfirm.addEventListener('click', async () => {
   void log('交換 R-0193 を記録しました。');
 });
 
+// 読む所の下では、背景の文字と波を止めて暗くする
+const QUIET = {
+  home: ['.c-tblock', '#home-title', '.c-map', '#screen-home > .c-legend', '#screen-home > .c-body', '#screen-home > a.c-btn'],
+  question: ['#question-title', '#question-copy', '#answer-form', '#answer-feedback', '#answer-check-box', '#answer-result', '#answer-reset'],
+  qr: ['#qr-title', '#qr-card', '#qr-pass', '#qr-note', '#qr-replay'],
+};
+let quietQueued = false;
+function updateQuiet() {
+  quietQueued = false;
+  if (!space || !QUIET[currentScreen]) return;
+  const rects = QUIET[currentScreen]
+    .map((selector) => document.querySelector(selector))
+    .filter((node) => node && !node.hidden && node.offsetParent !== null)
+    .map((node) => node.getBoundingClientRect());
+  space.setQuiet(rects);
+}
+function queueQuiet() {
+  if (quietQueued) return;
+  quietQueued = true;
+  requestAnimationFrame(updateQuiet);
+}
+addEventListener('scroll', queueQuiet, { passive: true });
+addEventListener('resize', queueQuiet);
+new ResizeObserver(queueQuiet).observe(document.querySelector('.flow-wrap'));
+addEventListener('pointermove', (event) => space?.pointer(event.clientX, event.clientY), { passive: true });
+
 function showScreen(screen, focus = false) {
   if (screen === currentScreen) return;
   const previous = currentScreen;
@@ -368,6 +509,9 @@ function showScreen(screen, focus = false) {
   if (previous === 'staff') resetExchange();
   if (previous === 'qr') stopQr();
   root.dataset.screen = screen;
+  if ((screen === 'staff') !== (previous === 'staff') || previous === null) updateMotion();
+  if (screen !== 'staff') space?.setScreen(screen);
+  queueQuiet();
   const alternate = new URL(location.href);
   alternate.searchParams.set('theme', specPalette ? 'neon' : 'spec');
   paletteLink.href = alternate.href;
